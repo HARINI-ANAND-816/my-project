@@ -1,0 +1,70 @@
+.about-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.about-container h1 {
+  text-align: center;
+  color: #003366;
+  margin-bottom: 2rem;
+  font-size: 2.5rem;
+}
+
+.about-section {
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid #eee;
+}
+
+.about-section:last-child {
+  border-bottom: none;
+}
+
+.about-section h2 {
+  color: #003366;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.about-section p {
+  color: #555;
+  line-height: 1.8;
+  margin: 0.5rem 0;
+}
+
+.services-list,
+.achievements-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+.services-list li,
+.achievements-list li {
+  color: #555;
+  padding: 0.5rem 0;
+  line-height: 1.8;
+}
+
+iframe {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+@media (max-width: 768px) {
+  .about-container {
+    padding: 1rem;
+  }
+
+  .about-container h1 {
+    font-size: 1.8rem;
+  }
+
+  .about-section h2 {
+    font-size: 1.2rem;
+  }
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>QR Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+body{
+font-family:Arial;
+text-align:center;
+padding:40px;
+background:#f4f4f4;
+}
+.container{
+background:white;
+padding:30px;
+width:400px;
+margin:auto;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+input{
+width:90%;
+padding:10px;
+margin:10px;
+}
+button{
+padding:10px 20px;
+background:#007bff;
+color:white;
+border:none;
+border-radius:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Sequential QR Generator</h2>
+
+<input id="url1" placeholder="First URL">
+
+<input id="url2" placeholder="Second URL">
+
+<br>
+
+<button onclick="generateQR()">Generate QR</button>
+
+<div id="qrcode"></div>
+
+</div>
+
+<script>
+
+function generateQR(){
+
+let u1=document.getElementById("url1").value
+let u2=document.getElementById("url2").value
+
+localStorage.setItem("url1",u1)
+localStorage.setItem("url2",u2)
+
+document.getElementById("qrcode").innerHTML=""
+
+new QRCode(document.getElementById("qrcode"),{
+text:"scan.html",
+width:200,
+height:200
+})
+
+}
+
+</script>
+
+</body>
+</html>

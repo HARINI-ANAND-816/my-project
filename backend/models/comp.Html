@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Compressor</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#36d1dc,#5b86e5);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+text-align:center;
+width:350px;
+box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+button{
+width:100%;
+padding:12px;
+background:#4CAF50;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+margin-top:10px;
+}
+
+button:hover{
+background:#388e3c;
+}
+
+input{
+margin:10px 0;
+width:100%;
+}
+
+.info{
+font-size:14px;
+margin-top:5px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📄 PDF Compressor</h2>
+
+<input type="file" id="pdfInput" accept="application/pdf">
+
+<div class="info">Original Size: <span id="originalSize">0 KB</span></div>
+<div class="info">Compressed Size: <span id="compressedSize">0 KB</span></div>
+
+<button onclick="compressPDF()">Compress & Download</button>
+
+<p id="status"></p>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+
+<script>
+
+const input=document.getElementById("pdfInput");
+
+input.addEventListener("change",function(){
+
+if(input.files.length>0){
+
+const file=input.files[0];
+
+const size=(file.size/1024).toFixed(2);
+
+document.getElementById("originalSize").innerText=size+" KB";
+
+}
+
+});
+
+async function compressPDF(){
+
+const status=document.getElementById("status");
+
+if(input.files.length===0){
+alert("Please upload a PDF");
+return;
+}
+
+status.innerText="Compressing PDF...";
+
+const file=input.files[0];
+
+const arrayBuffer=await file.arrayBuffer();
+
+const pdfDoc=await PDFLib.PDFDocument.load(arrayBuffer);
+
+const newPdf=await PDFLib.PDFDocument.create();
+
+const pages=await newPdf.copyPages(pdfDoc,pdfDoc.getPageIndices());
+
+pages.forEach(page=>newPdf.addPage(page));
+
+const compressedBytes=await newPdf.save({useObjectStreams:true});
+
+const compressedSize=(compressedBytes.length/1024).toFixed(2);
+
+document.getElementById("compressedSize").innerText=compressedSize+" KB";
+
+const blob=new Blob([compressedBytes],{type:"application/pdf"});
+
+const url=URL.createObjectURL(blob);
+
+const link=document.createElement("a");
+
+link.href=url;
+
+link.download="compressed.pdf";
+
+document.body.appendChild(link);
+
+link.click();
+
+document.body.removeChild(link);
+
+status.innerText="Compression completed and file downloaded.";
+
+}
+
+</script>
+
+</body>
+</html>

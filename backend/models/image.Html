@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image to Compressed PDF</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#6a11cb,#2575fc);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+margin:0;
+}
+
+.container{
+background:white;
+padding:25px;
+border-radius:10px;
+width:350px;
+text-align:center;
+box-shadow:0 4px 12px rgba(0,0,0,0.2);
+}
+
+.drop-area{
+border:2px dashed #999;
+padding:20px;
+margin-top:10px;
+cursor:pointer;
+border-radius:8px;
+}
+
+.drop-area.dragover{
+background:#f0f8ff;
+border-color:#2575fc;
+}
+
+.preview{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-top:15px;
+justify-content:center;
+}
+
+.preview img{
+width:60px;
+height:60px;
+object-fit:cover;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+button{
+margin-top:15px;
+padding:10px;
+width:100%;
+background:#28a745;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1e7e34;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Image → Compressed PDF</h2>
+
+<div class="drop-area" id="dropArea">
+Drag & Drop Images Here<br>or Click to Upload
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+</div>
+
+<div class="preview" id="preview"></div>
+
+<button onclick="createPDF()">Convert & Download PDF</button>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+
+const dropArea=document.getElementById("dropArea");
+const fileInput=document.getElementById("fileInput");
+const preview=document.getElementById("preview");
+
+let images=[];
+
+dropArea.onclick=()=>fileInput.click();
+
+fileInput.onchange=(e)=>{
+handleFiles(e.target.files);
+};
+
+dropArea.ondragover=(e)=>{
+e.preventDefault();
+dropArea.classList.add("dragover");
+};
+
+dropArea.ondragleave=()=>{
+dropArea.classList.remove("dragover");
+};
+
+dropArea.ondrop=(e)=>{
+e.preventDefault();
+dropArea.classList.remove("dragover");
+handleFiles(e.dataTransfer.files);
+};
+
+function handleFiles(files){
+
+for(let file of files){
+
+if(!file.type.startsWith("image/")) continue;
+
+images.push(file);
+
+const reader=new FileReader();
+
+reader.onload=function(e){
+
+const img=document.createElement("img");
+img.src=e.target.result;
+preview.appendChild(img);
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+}
+
+async function createPDF(){
+
+if(images.length===0){
+alert("Upload images first");
+return;
+}
+
+const {jsPDF}=window.jspdf;
+const pdf=new jsPDF();
+
+for(let i=0;i<images.length;i++){
+
+const imgData=await readImage(images[i]);
+
+if(i>0) pdf.addPage();
+
+pdf.addImage(imgData,"JPEG",10,10,180,160,null,"FAST");
+
+}
+
+pdf.save("compressed_images.pdf");
+
+}
+
+function readImage(file){
+
+return new Promise((resolve)=>{
+
+const reader=new FileReader();
+
+reader.onload=(e)=>resolve(e.target.result);
+
+reader.readAsDataURL(file);
+
+});
+
+}
+
+</script>
+
+</body>
+</html>

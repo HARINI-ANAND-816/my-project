@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image to PDF Converter</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+text-align:center;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+width:350px;
+}
+
+h2{
+margin-bottom:15px;
+}
+
+input{
+margin:10px 0;
+width:100%;
+}
+
+button{
+padding:10px;
+width:100%;
+background:#007BFF;
+color:white;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#0056b3;
+}
+
+.preview{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-top:15px;
+justify-content:center;
+}
+
+.preview img{
+width:60px;
+height:60px;
+object-fit:cover;
+border:1px solid #ccc;
+border-radius:4px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Image to PDF Converter</h2>
+
+<input type="file" id="imageInput" accept="image/*" multiple>
+
+<button onclick="convertToPDF()">Convert & Download PDF</button>
+
+<div class="preview" id="preview"></div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+
+const input = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+
+input.addEventListener("change", function(){
+
+preview.innerHTML="";
+const files = input.files;
+
+for(let i=0;i<files.length;i++){
+
+const reader = new FileReader();
+
+reader.onload = function(e){
+
+const img = document.createElement("img");
+img.src = e.target.result;
+preview.appendChild(img);
+
+}
+
+reader.readAsDataURL(files[i]);
+
+}
+
+});
+
+async function convertToPDF(){
+
+const { jsPDF } = window.jspdf;
+const pdf = new jsPDF();
+
+const files = input.files;
+
+if(files.length === 0){
+alert("Please select images");
+return;
+}
+
+for(let i=0;i<files.length;i++){
+
+const imgData = await readFile(files[i]);
+
+if(i>0){
+pdf.addPage();
+}
+
+pdf.addImage(imgData,'JPEG',10,10,180,160);
+
+}
+
+pdf.save("images.pdf");
+
+}
+
+function readFile(file){
+
+return new Promise((resolve)=>{
+
+const reader = new FileReader();
+
+reader.onload = function(e){
+resolve(e.target.result);
+}
+
+reader.readAsDataURL(file);
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
